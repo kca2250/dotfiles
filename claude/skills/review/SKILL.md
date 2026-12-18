@@ -1,9 +1,9 @@
 ---
-name: code-review
-description: PR・ブランチ・差分のコードレビューを依頼されたとき、merge可否を判断したいときに使用。
+name: review
+description: PR・ブランチ・差分・ファイルのコードレビューを依頼されたとき、merge可否を判断したいときに使用。React/Next.js のフロントエンド、Node.js/TypeScript/Zod のバックエンドのレビューもこれで行う。
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Bash, Agent
-argument-hint: "[PR番号 or ブランチ名 or 'current'（現在のブランチ）]"
+argument-hint: "[PR番号 or ブランチ名 or ファイルパス or 'current'（現在のブランチ）]"
 ---
 
 # コードレビュー
@@ -65,6 +65,11 @@ argument-hint: "[PR番号 or ブランチ名 or 'current'（現在のブラン�
 #### 型・静的解析
 - [ ] 型定義は正確か（any の使用、不必要な型アサーション）
 - [ ] 未使用の import / 変数がないか
+
+#### 技術スタック別の追加チェック
+変更ファイルに該当するものがあれば、対応するファイルを読んで観点を追加する:
+- React/Next.js（`.tsx` / `.jsx`、コンポーネント・ページ）→ [frontend.md](frontend.md)
+- Node.js/TypeScript/Zod（API・サーバー処理・スキーマ）→ [backend.md](backend.md)
 
 ### Step 3: 指摘の再検証（報告前に必須）
 

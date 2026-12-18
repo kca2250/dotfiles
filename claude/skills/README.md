@@ -25,3 +25,7 @@
 | スキル | 用途 |
 |---|---|
 | create-stg-pr | dev1 → staging 昇格 PR の作成 |
+| fill-implement-plan-page | タスクの「設計・実装」ページ（③ 技術・📋 実装計画・✅ 実績） |
+| fill-test-page | タスクの「テスト・検証」ページ（テストケースの点検・台帳の修正・検証結果） |
+| fill-acceptance-check-page | タスクの「受入確認」ページ（オムロン向けの操作手順・OKの基準・確認結果） |
+| omron-page-rules | 上の3つが参照する共通ルール（直接は呼ばない） |

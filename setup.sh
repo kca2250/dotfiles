@@ -176,16 +176,26 @@ fi
 CLAUDE_DIR="$HOME/.claude"
 CLAUDE_CONFIG_DIR="$HOME/.config/claude"
 
-# commands ディレクトリのシンボリックリンク（~/.claude/commands/ がスキル読み込み先）
 mkdir -p "$CLAUDE_DIR"
-if [ -d "$DOTFILES_DIR/claude/commands" ]; then
-    if [ -d "$CLAUDE_DIR/commands" ] && [ ! -L "$CLAUDE_DIR/commands" ]; then
-        mv "$CLAUDE_DIR/commands" "$CLAUDE_DIR/commands.backup"
-        echo "[backup] claude commands"
-    fi
-    ln -sf "$DOTFILES_DIR/claude/commands" "$CLAUDE_DIR/commands"
-    echo "[done] claude commands linked"
+
+# 旧構成（commands ディレクトリ丸ごとのリンク）が残っていれば外す。スキルは skills/ に一本化済み
+if [ -L "$CLAUDE_DIR/commands" ] && [ "$(readlink "$CLAUDE_DIR/commands")" = "$DOTFILES_DIR/claude/commands" ]; then
+    rm "$CLAUDE_DIR/commands"
+    echo "[remove] old claude commands link"
 fi
+
+# skills はスキル単位でシンボリックリンク（~/.claude/skills/ には Herdr・Orca 等が管理するスキルも同居するため）
+mkdir -p "$CLAUDE_DIR/skills"
+for skill in "$DOTFILES_DIR"/claude/skills/*/; do
+    [ -d "$skill" ] || continue
+    name="$(basename "$skill")"
+    if [ -d "$CLAUDE_DIR/skills/$name" ] && [ ! -L "$CLAUDE_DIR/skills/$name" ]; then
+        mv "$CLAUDE_DIR/skills/$name" "$CLAUDE_DIR/skills/$name.backup"
+        echo "[backup] claude skill $name"
+    fi
+    ln -sfn "${skill%/}" "$CLAUDE_DIR/skills/$name"
+    echo "[done] claude skill $name linked"
+done
 
 # settings.json のシンボリックリンク
 mkdir -p "$CLAUDE_CONFIG_DIR"

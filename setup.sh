@@ -184,18 +184,36 @@ if [ -L "$CLAUDE_DIR/commands" ] && [ "$(readlink "$CLAUDE_DIR/commands")" = "$D
     echo "[remove] old claude commands link"
 fi
 
-# skills はスキル単位でシンボリックリンク（~/.claude/skills/ には Herdr・Orca 等が管理するスキルも同居するため）
-mkdir -p "$CLAUDE_DIR/skills"
-for skill in "$DOTFILES_DIR"/claude/skills/*/; do
-    [ -d "$skill" ] || continue
-    name="$(basename "$skill")"
-    if [ -d "$CLAUDE_DIR/skills/$name" ] && [ ! -L "$CLAUDE_DIR/skills/$name" ]; then
-        mv "$CLAUDE_DIR/skills/$name" "$CLAUDE_DIR/skills/$name.backup"
-        echo "[backup] claude skill $name"
+# 共通ルール（CLAUDE.md）のシンボリックリンク。Codex の AGENTS.md も同じファイルを指す
+link_agent_rules() {
+    local target="$1" label="$2"
+    if [ -f "$target" ] && [ ! -L "$target" ]; then
+        mv "$target" "$target.backup"
+        echo "[backup] $label"
     fi
-    ln -sfn "${skill%/}" "$CLAUDE_DIR/skills/$name"
-    echo "[done] claude skill $name linked"
-done
+    ln -sf "$DOTFILES_DIR/claude/CLAUDE.md" "$target"
+    echo "[done] $label linked"
+}
+
+# skills はスキル単位でシンボリックリンク（スキル置き場には Herdr・Orca 等が管理するスキルも同居するため）
+# Claude Code（~/.claude/skills）と Codex（~/.codex/skills）で同じスキルを使う
+link_agent_skills() {
+    local skills_dir="$1" label="$2"
+    mkdir -p "$skills_dir"
+    for skill in "$DOTFILES_DIR"/claude/skills/*/; do
+        [ -d "$skill" ] || continue
+        name="$(basename "$skill")"
+        if [ -d "$skills_dir/$name" ] && [ ! -L "$skills_dir/$name" ]; then
+            mv "$skills_dir/$name" "$skills_dir/$name.backup"
+            echo "[backup] $label skill $name"
+        fi
+        ln -sfn "${skill%/}" "$skills_dir/$name"
+        echo "[done] $label skill $name linked"
+    done
+}
+
+link_agent_rules "$CLAUDE_DIR/CLAUDE.md" "claude CLAUDE.md"
+link_agent_skills "$CLAUDE_DIR/skills" "claude"
 
 # settings.json のシンボリックリンク
 mkdir -p "$CLAUDE_CONFIG_DIR"
@@ -210,6 +228,14 @@ if [ -f "$DOTFILES_DIR/claude/settings.json" ]; then
     echo "[done] claude settings.json linked"
 fi
 
+# -----------------------------------------------------------------------------
+# Codex のシンボリックリンク（スキルと共通ルールは Claude Code と共有）
+# -----------------------------------------------------------------------------
+CODEX_DIR="$HOME/.codex"
+
+mkdir -p "$CODEX_DIR"
+link_agent_rules "$CODEX_DIR/AGENTS.md" "codex AGENTS.md"
+link_agent_skills "$CODEX_DIR/skills" "codex"
 
 # -----------------------------------------------------------------------------
 # bat のシンボリックリンク
